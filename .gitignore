@@ -1,0 +1,11 @@
+node_modules/
+app/ui/dist/
+.tools/
+.kube/
+.env
+*.log
+target/
+playwright-report/
+test-results/
+.DS_Store
+.idea/

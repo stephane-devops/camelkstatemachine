@@ -1,0 +1,126 @@
+{
+  "Comment": "Order fulfillment with risk assessment, manual review, per-item stock reservation (Map), payment, shipping, compensation and a parallel finalization.",
+  "StartAt": "ValidateOrder",
+  "States": {
+    "ValidateOrder": {
+      "Type": "Choice",
+      "Choices": [{ "Variable": "$.orderId", "IsPresent": true, "Next": "RegisterOrder" }],
+      "Default": "InvalidOrder"
+    },
+    "RegisterOrder": {
+      "Type": "Task", "Resource": "orders:register",
+      "Parameters": { "Payload": { "commandeId.$": "$.orderId", "client.$": "$.customer", "montant.$": "$.amount" } },
+      "ResultPath": "$.registration", "Next": "AssessRisk"
+    },
+    "AssessRisk": {
+      "Type": "Task", "Resource": "orders:assess-risk",
+      "Parameters": { "Payload": { "commandeId.$": "$.orderId", "riskLevel.$": "$.riskCode" } },
+      "ResultPath": "$.risk", "Next": "CheckRisk"
+    },
+    "CheckRisk": {
+      "Type": "Choice",
+      "Choices": [{ "Variable": "$.risk.riskLevel", "StringEquals": "ELEVÉ", "Next": "ManualReview" }],
+      "Default": "ReserveItems"
+    },
+    "ManualReview": {
+      "Type": "Task", "Resource": "orders:manual-review",
+      "Parameters": { "Payload": { "commandeId.$": "$.orderId", "approved.$": "$.manualReviewApproved" } },
+      "ResultPath": "$.review", "Next": "CheckReview"
+    },
+    "CheckReview": {
+      "Type": "Choice",
+      "Choices": [{ "Variable": "$.review.approved", "BooleanEquals": true, "Next": "ReserveItems" }],
+      "Default": "RiskRejected"
+    },
+    "ReserveItems": {
+      "Type": "Map", "ItemsPath": "$.items", "MaxConcurrency": 2,
+      "ItemSelector": {
+        "orderId.$": "$.orderId", "stockAvailable.$": "$.stockAvailable",
+        "line.$": "$$.Map.Item.Index", "sku.$": "$$.Map.Item.Value.sku", "quantity.$": "$$.Map.Item.Value.quantity"
+      },
+      "ItemProcessor": {
+        "ProcessorConfig": { "Mode": "INLINE" },
+        "StartAt": "ReserveItem",
+        "States": {
+          "ReserveItem": {
+            "Type": "Task", "Resource": "orders:reserve-stock",
+            "Parameters": { "Payload": { "commandeId.$": "$.orderId", "sku.$": "$.sku", "quantity.$": "$.quantity", "stockDisponible.$": "$.stockAvailable" } },
+            "ResultPath": "$.reservation", "Next": "CheckItemStock"
+          },
+          "CheckItemStock": {
+            "Type": "Choice",
+            "Choices": [{ "Variable": "$.reservation.reserved", "BooleanEquals": true, "Next": "ItemReserved" }],
+            "Default": "OutOfStock"
+          },
+          "ItemReserved": { "Type": "Succeed" },
+          "OutOfStock": { "Type": "Fail", "Error": "Order.OutOfStock", "Cause": "The requested stock is unavailable." }
+        }
+      },
+      "ResultPath": "$.stock", "Next": "AuthorizePayment"
+    },
+    "AuthorizePayment": {
+      "Type": "Task", "Resource": "orders:authorize-payment",
+      "Parameters": { "Payload": { "commandeId.$": "$.orderId", "approved.$": "$.paymentApproved" } },
+      "ResultPath": "$.payment", "Next": "CheckPayment"
+    },
+    "CheckPayment": {
+      "Type": "Choice",
+      "Choices": [{ "Variable": "$.payment.approved", "BooleanEquals": true, "Next": "CreateShipment" }],
+      "Default": "ReleaseStockAfterDecline"
+    },
+    "ReleaseStockAfterDecline": {
+      "Type": "Task", "Resource": "orders:release-stock",
+      "Parameters": { "Payload": { "commandeId.$": "$.orderId" } },
+      "ResultPath": "$.stockCompensation", "Next": "PaymentDeclined"
+    },
+    "CreateShipment": {
+      "Type": "Task", "Resource": "orders:create-shipment",
+      "Parameters": { "Payload": { "commandeId.$": "$.orderId", "available.$": "$.shippingAvailable" } },
+      "ResultPath": "$.shipment", "Next": "CheckShipment"
+    },
+    "CheckShipment": {
+      "Type": "Choice",
+      "Choices": [{ "Variable": "$.shipment.created", "BooleanEquals": true, "Next": "Finalize" }],
+      "Default": "VoidPayment"
+    },
+    "VoidPayment": {
+      "Type": "Task", "Resource": "orders:void-payment",
+      "Parameters": { "Payload": { "commandeId.$": "$.orderId" } },
+      "ResultPath": "$.paymentCompensation", "Next": "ReleaseStockAfterShippingFailure"
+    },
+    "ReleaseStockAfterShippingFailure": {
+      "Type": "Task", "Resource": "orders:release-stock",
+      "Parameters": { "Payload": { "commandeId.$": "$.orderId" } },
+      "ResultPath": "$.stockCompensation", "Next": "ShippingFailed"
+    },
+    "Finalize": {
+      "Type": "Parallel", "ResultPath": "$.finalization", "End": true,
+      "Branches": [
+        {
+          "StartAt": "NotifyCustomer",
+          "States": {
+            "NotifyCustomer": {
+              "Type": "Task", "Resource": "orders:notify-customer",
+              "Parameters": { "Payload": { "commandeId.$": "$.orderId", "courriel.$": "$.customer.email" } },
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "PublishConfirmation",
+          "States": {
+            "PublishConfirmation": {
+              "Type": "Task", "Resource": "orders:publish-confirmation",
+              "Parameters": { "Payload": { "commandeId.$": "$.orderId", "reference.$": "$.registration.reference" } },
+              "End": true
+            }
+          }
+        }
+      ]
+    },
+    "InvalidOrder": { "Type": "Fail", "Error": "Order.Invalid", "Cause": "An order ID is required." },
+    "RiskRejected": { "Type": "Fail", "Error": "Order.RiskRejected", "Cause": "Manual review did not approve the order." },
+    "PaymentDeclined": { "Type": "Fail", "Error": "Order.PaymentDeclined", "Cause": "Payment was declined and the stock was released." },
+    "ShippingFailed": { "Type": "Fail", "Error": "Order.ShippingFailed", "Cause": "The payment was voided and the stock was released." }
+  }
+}

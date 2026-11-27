@@ -1,0 +1,227 @@
+{
+  "Comment": "Traitement d’une commande avec contrôle de risque, stock, paiement, expédition et compensations.",
+  "StartAt": "ValiderCommande",
+  "States": {
+    "ValiderCommande": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.commandeId",
+          "IsPresent": true,
+          "Next": "EnregistrerCommande"
+        }
+      ],
+      "Default": "CommandeInvalide"
+    },
+    "EnregistrerCommande": {
+      "Type": "Task",
+      "Resource": "orders:register",
+      "Parameters": {
+        "Payload": {
+          "commandeId.$": "$.commandeId",
+          "client.$": "$.client",
+          "montant.$": "$.montant"
+        }
+      },
+      "ResultPath": "$.enregistrement",
+      "Next": "EvaluerRisque"
+    },
+    "EvaluerRisque": {
+      "Type": "Task",
+      "Resource": "orders:assess-risk",
+      "Parameters": {
+        "Payload": {
+          "commandeId.$": "$.commandeId",
+          "riskLevel.$": "$.riskLevel"
+        }
+      },
+      "ResultPath": "$.risque",
+      "Next": "DeciderRisque"
+    },
+    "DeciderRisque": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.risque.riskLevel",
+          "StringEquals": "ELEVÉ",
+          "Next": "RevueManuelle"
+        }
+      ],
+      "Default": "ReserverStock"
+    },
+    "RevueManuelle": {
+      "Type": "Task",
+      "Resource": "orders:manual-review",
+      "Parameters": {
+        "Payload": {
+          "commandeId.$": "$.commandeId",
+          "approved.$": "$.manualReviewApproved"
+        }
+      },
+      "ResultPath": "$.revue",
+      "Next": "DeciderRevue"
+    },
+    "DeciderRevue": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.revue.approved",
+          "BooleanEquals": true,
+          "Next": "ReserverStock"
+        }
+      ],
+      "Default": "RisqueRefuse"
+    },
+    "ReserverStock": {
+      "Type": "Task",
+      "Resource": "orders:reserve-stock",
+      "Parameters": {
+        "Payload": {
+          "commandeId.$": "$.commandeId",
+          "stockDisponible.$": "$.stockDisponible"
+        }
+      },
+      "ResultPath": "$.stock",
+      "Next": "VerifierStock"
+    },
+    "VerifierStock": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.stock.reserved",
+          "BooleanEquals": true,
+          "Next": "AutoriserPaiement"
+        }
+      ],
+      "Default": "StockIndisponible"
+    },
+    "AutoriserPaiement": {
+      "Type": "Task",
+      "Resource": "orders:authorize-payment",
+      "Parameters": {
+        "Payload": {
+          "commandeId.$": "$.commandeId",
+          "approved.$": "$.paiementApprouve"
+        }
+      },
+      "ResultPath": "$.paiement",
+      "Next": "VerifierPaiement"
+    },
+    "VerifierPaiement": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.paiement.approved",
+          "BooleanEquals": true,
+          "Next": "CreerExpedition"
+        }
+      ],
+      "Default": "LibererStockApresRefus"
+    },
+    "LibererStockApresRefus": {
+      "Type": "Task",
+      "Resource": "orders:release-stock",
+      "Parameters": {
+        "Payload": {
+          "commandeId.$": "$.commandeId"
+        }
+      },
+      "ResultPath": "$.compensationStock",
+      "Next": "PaiementRefuse"
+    },
+    "CreerExpedition": {
+      "Type": "Task",
+      "Resource": "orders:create-shipment",
+      "Parameters": {
+        "Payload": {
+          "commandeId.$": "$.commandeId",
+          "available.$": "$.expeditionDisponible"
+        }
+      },
+      "ResultPath": "$.expedition",
+      "Next": "VerifierExpedition"
+    },
+    "VerifierExpedition": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.expedition.created",
+          "BooleanEquals": true,
+          "Next": "NotifierClient"
+        }
+      ],
+      "Default": "AnnulerPaiement"
+    },
+    "AnnulerPaiement": {
+      "Type": "Task",
+      "Resource": "orders:void-payment",
+      "Parameters": {
+        "Payload": {
+          "commandeId.$": "$.commandeId"
+        }
+      },
+      "ResultPath": "$.compensationPaiement",
+      "Next": "LibererStockApresEchecExpedition"
+    },
+    "LibererStockApresEchecExpedition": {
+      "Type": "Task",
+      "Resource": "orders:release-stock",
+      "Parameters": {
+        "Payload": {
+          "commandeId.$": "$.commandeId"
+        }
+      },
+      "ResultPath": "$.compensationStock",
+      "Next": "ExpeditionEchouee"
+    },
+    "NotifierClient": {
+      "Type": "Task",
+      "Resource": "orders:notify-customer",
+      "Parameters": {
+        "Payload": {
+          "commandeId.$": "$.commandeId",
+          "courriel.$": "$.client.courriel"
+        }
+      },
+      "ResultPath": "$.notification",
+      "Next": "PublierConfirmation"
+    },
+    "PublierConfirmation": {
+      "Type": "Task",
+      "Resource": "orders:publish-confirmation",
+      "Parameters": {
+        "Payload": {
+          "commandeId.$": "$.commandeId",
+          "reference.$": "$.enregistrement.reference"
+        }
+      },
+      "ResultPath": "$.publication",
+      "End": true
+    },
+    "CommandeInvalide": {
+      "Type": "Fail",
+      "Error": "Commande.Invalide",
+      "Cause": "commandeId est requis."
+    },
+    "RisqueRefuse": {
+      "Type": "Fail",
+      "Error": "Commande.RisqueRefuse",
+      "Cause": "La revue manuelle n’a pas approuvé la commande."
+    },
+    "StockIndisponible": {
+      "Type": "Fail",
+      "Error": "Commande.StockIndisponible",
+      "Cause": "Le stock demandé est indisponible."
+    },
+    "PaiementRefuse": {
+      "Type": "Fail",
+      "Error": "Commande.PaiementRefuse",
+      "Cause": "Le paiement a été refusé et le stock a été libéré."
+    },
+    "ExpeditionEchouee": {
+      "Type": "Fail",
+      "Error": "Commande.ExpeditionEchouee",
+      "Cause": "Le paiement a été annulé et le stock a été libéré."
+    }
+  }
+}

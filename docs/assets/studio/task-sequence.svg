@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="676" viewBox="0 0 920 676" role="img" aria-labelledby="title desc">
+  <title id="title">One Task through Camel K, RabbitMQ and Redis</title>
+  <desc id="desc">A sequence diagram with six participants: Electron studio, Camel K router, Redis, RabbitMQ, the RabbitmqSource adapter and the Knative action service. The studio posts an execution, the router stores it with an outbox and returns 202. The outbox timer publishes an advance command, the router commits the transition and a Task request. RabbitMQ delivers the task to the adapter, which posts a CloudEvent to the Knative service. The action checks idempotency in Redis, sends its result to asl.task.results and answers 204. The router commits the output and the next outbox items, and the studio polls every 500 ms.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9Z" fill="#334d68"/></marker>
+    <style>text{font-family:Arial,Helvetica,sans-serif;fill:#142d46}.k{font-size:12px;font-weight:bold;letter-spacing:1.6px}.name{font-size:16px;font-weight:bold}.name15{font-size:15px;font-weight:bold}.name14{font-size:14px;font-weight:bold}.detail{font-size:13px}.small{font-size:12px}.muted{fill:#4a6276}.edge{fill:none;stroke:#334d68;stroke-width:2;marker-end:url(#arrow)}.both{marker-start:url(#arrow)}.dash{stroke-dasharray:6 4}.halo{paint-order:stroke;stroke:#fafcfd;stroke-width:4px;stroke-linejoin:round}.halo2{paint-order:stroke;stroke:#f3f7fa;stroke-width:4px;stroke-linejoin:round}.code{font-family:Menlo,Consolas,monospace;font-size:12px}</style>
+  </defs>
+  <rect x="1" y="1" width="918" height="674" rx="14" fill="#fafcfd" stroke="#cfdae2"/>
+  <rect x="18" y="292" width="884" height="258" rx="10" fill="#f4f1fb" stroke="#d6cdea"/>
+  <text class="k" x="890" y="308" text-anchor="end">ONE TASK ROUND TRIP</text>
+  <line x1="92" y1="76" x2="92" y2="632" stroke="#9fb0bf" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <g data-box="Electron studio"><rect x="24" y="20" width="136" height="56" rx="9" fill="#ffffff" stroke="#8095a8"/>
+  <text class="k muted" x="92" y="40" text-anchor="middle">DESKTOP</text>
+  <text class="name14" x="92" y="62" text-anchor="middle">Electron studio</text></g>
+  <line x1="240" y1="76" x2="240" y2="632" stroke="#9fb0bf" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <g data-box="asl-orchestrator"><rect x="172" y="20" width="136" height="56" rx="9" fill="#e1efff" stroke="#6397c1"/>
+  <text class="k" x="240" y="40" text-anchor="middle">CAMEL K</text>
+  <text class="name14" x="240" y="62" text-anchor="middle">asl-orchestrator</text></g>
+  <line x1="388" y1="76" x2="388" y2="632" stroke="#9fb0bf" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <g data-box="redis"><rect x="320" y="20" width="136" height="56" rx="9" fill="#e1f3ee" stroke="#5f9a89"/>
+  <text class="k" x="388" y="40" text-anchor="middle">REDIS</text>
+  <text class="name14" x="388" y="62" text-anchor="middle">redis</text></g>
+  <line x1="536" y1="76" x2="536" y2="632" stroke="#9fb0bf" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <g data-box="broker"><rect x="468" y="20" width="136" height="56" rx="9" fill="#fff3dc" stroke="#bb9650"/>
+  <text class="k" x="536" y="40" text-anchor="middle">RABBITMQ</text>
+  <text class="name14" x="536" y="62" text-anchor="middle">broker</text></g>
+  <line x1="684" y1="76" x2="684" y2="632" stroke="#9fb0bf" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <g data-box="source adapter"><rect x="616" y="20" width="136" height="56" rx="9" fill="#fff3dc" stroke="#bb9650"/>
+  <text class="k" x="684" y="40" text-anchor="middle">EVENTING</text>
+  <text class="name14" x="684" y="62" text-anchor="middle">source adapter</text></g>
+  <line x1="832" y1="76" x2="832" y2="632" stroke="#9fb0bf" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <g data-box="orders-&lt;action&gt;"><rect x="764" y="20" width="136" height="56" rx="9" fill="#eee9fa" stroke="#9584b7"/>
+  <text class="k" x="832" y="40" text-anchor="middle">SERVING</text>
+  <text class="name14" x="832" y="62" text-anchor="middle">orders-&lt;action&gt;</text></g>
+  <path class="edge" d="M96 122 L234 122"/>
+  <circle cx="99" cy="111" r="8.5" fill="#142d46"/>
+  <text x="99" y="115" text-anchor="middle" style="font-size:11px;font-weight:bold;fill:#ffffff">1</text>
+  <text class="small halo" x="113" y="115">POST /api/executions</text>
+  <path class="edge" d="M244 154 L382 154"/>
+  <circle cx="171.4" cy="143" r="8.5" fill="#142d46"/>
+  <text x="171.4" y="147" text-anchor="middle" style="font-size:11px;font-weight:bold;fill:#ffffff">2</text>
+  <text class="small halo" x="185.4" y="147">start script: hash, outbox, ExecutionStarted</text>
+  <path class="edge dash" d="M236 186 L98 186"/>
+  <circle cx="89.55" cy="175" r="8.5" fill="#142d46"/>
+  <text x="89.55" y="179" text-anchor="middle" style="font-size:11px;font-weight:bold;fill:#ffffff">3</text>
+  <text class="small halo" x="103.55" y="179">202 Accepted + snapshot</text>
+  <path class="edge" d="M244 218 L530 218"/>
+  <circle cx="270.6" cy="207" r="8.5" fill="#142d46"/>
+  <text x="270.6" y="211" text-anchor="middle" style="font-size:11px;font-weight:bold;fill:#ffffff">4</text>
+  <text class="small halo" x="284.6" y="211">outbox timer (250 ms) → asl.commands</text>
+  <path class="edge" d="M532 250 L246 250"/>
+  <circle cx="311.55" cy="239" r="8.5" fill="#142d46"/>
+  <text x="311.55" y="243" text-anchor="middle" style="font-size:11px;font-weight:bold;fill:#ffffff">5</text>
+  <text class="small halo" x="325.55" y="243">deliver advance command</text>
+  <path class="edge" d="M244 282 L382 282"/>
+  <circle cx="193.45" cy="271" r="8.5" fill="#142d46"/>
+  <text x="193.45" y="275" text-anchor="middle" style="font-size:11px;font-weight:bold;fill:#ffffff">6</text>
+  <text class="small halo" x="207.45" y="275">commit transition (CAS) + Task outbox</text>
+  <path class="edge" d="M244 314 L530 314"/>
+  <circle cx="242.25" cy="303" r="8.5" fill="#142d46"/>
+  <text x="242.25" y="307" text-anchor="middle" style="font-size:11px;font-weight:bold;fill:#ffffff">7</text>
+  <text class="small halo" x="256.25" y="307">TaskSubmitted, publish asl.fn.orders.&lt;action&gt;</text>
+  <path class="edge" d="M540 346 L678 346"/>
+  <circle cx="533.55" cy="335" r="8.5" fill="#142d46"/>
+  <text x="533.55" y="339" text-anchor="middle" style="font-size:11px;font-weight:bold;fill:#ffffff">8</text>
+  <text class="small halo" x="547.55" y="339">consume (parallelism 4)</text>
+  <path class="edge" d="M688 378 L826 378"/>
+  <circle cx="668.95" cy="367" r="8.5" fill="#142d46"/>
+  <text x="668.95" y="371" text-anchor="middle" style="font-size:11px;font-weight:bold;fill:#ffffff">9</text>
+  <text class="small halo" x="682.95" y="371">CloudEvent POST via Kourier</text>
+  <path class="edge" d="M828 410 L394 410"/>
+  <circle cx="461.1" cy="399" r="8.5" fill="#142d46"/>
+  <text x="461.1" y="403" text-anchor="middle" style="font-size:11px;font-weight:bold;fill:#ffffff">10</text>
+  <text class="small halo" x="475.1" y="403">Lua: idempotency key, document, business event</text>
+  <path class="edge" d="M828 442 L542 442"/>
+  <circle cx="541.4" cy="431" r="8.5" fill="#142d46"/>
+  <text x="541.4" y="435" text-anchor="middle" style="font-size:11px;font-weight:bold;fill:#ffffff">11</text>
+  <text class="small halo" x="555.4" y="435">send to asl.task.results (publisher confirm)</text>
+  <path class="edge dash" d="M828 474 L690 474"/>
+  <circle cx="650.05" cy="463" r="8.5" fill="#142d46"/>
+  <text x="650.05" y="467" text-anchor="middle" style="font-size:11px;font-weight:bold;fill:#ffffff">12</text>
+  <text class="small halo" x="664.05" y="467">204 · on 5xx retry ×3, linear 1 s</text>
+  <path class="edge" d="M532 506 L246 506"/>
+  <circle cx="324.15" cy="495" r="8.5" fill="#142d46"/>
+  <text x="324.15" y="499" text-anchor="middle" style="font-size:11px;font-weight:bold;fill:#ffffff">13</text>
+  <text class="small halo" x="338.15" y="499">deliver task result</text>
+  <path class="edge" d="M244 538 L382 538"/>
+  <circle cx="161.95000000000002" cy="527" r="8.5" fill="#142d46"/>
+  <text x="161.95000000000002" y="531" text-anchor="middle" style="font-size:11px;font-weight:bold;fill:#ffffff">14</text>
+  <text class="small halo" x="175.95000000000002" y="531">commit output, step record, events, next outbox</text>
+  <path class="edge" d="M96 570 L234 570"/>
+  <circle cx="45.44999999999999" cy="559" r="8.5" fill="#142d46"/>
+  <text x="45.44999999999999" y="563" text-anchor="middle" style="font-size:11px;font-weight:bold;fill:#ffffff">15</text>
+  <text class="small halo" x="59.44999999999999" y="563">GET /api/executions/{id} every 500 ms</text>
+  <path class="edge dash" d="M236 602 L98 602"/>
+  <circle cx="67.5" cy="591" r="8.5" fill="#142d46"/>
+  <text x="67.5" y="595" text-anchor="middle" style="font-size:11px;font-weight:bold;fill:#ffffff">16</text>
+  <text class="small halo" x="81.5" y="595">snapshot, events, step history</text>
+  <text class="small muted" x="24" y="648">Solid arrow: request or message.  Dashed arrow: reply.</text>
+  <text class="small muted" x="24" y="664">Steps 4 and 7 are published from the Redis outbox. A restarted router re-queues claimed items, so delivery is at least once.</text>
+
+</svg>

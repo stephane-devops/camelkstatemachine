@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="682" viewBox="0 0 920 682" role="img" aria-labelledby="title desc">
+  <title id="title">Kubernetes topology</title>
+  <desc id="desc">The kind cluster with namespace asl on the left and the system namespaces on the right. Electron reaches the Camel K Integration asl-orchestrator through a port-forward. The Integration publishes to and consumes from RabbitMQ and keeps state and an outbox in Redis. For each of ten actions, a RabbitmqSource adapter consumes queue asl.fn.orders.&lt;action&gt; and posts a CloudEvent over HTTP through Kourier to the Knative Service orders-&lt;action&gt;, which uses Redis for idempotency and sends its result to asl.task.results. Images come from a local registry on the host.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9Z" fill="#334d68"/></marker>
+    <style>text{font-family:Arial,Helvetica,sans-serif;fill:#142d46}.k{font-size:12px;font-weight:bold;letter-spacing:1.6px}.name{font-size:16px;font-weight:bold}.name15{font-size:15px;font-weight:bold}.name14{font-size:14px;font-weight:bold}.detail{font-size:13px}.small{font-size:12px}.muted{fill:#4a6276}.edge{fill:none;stroke:#334d68;stroke-width:2;marker-end:url(#arrow)}.both{marker-start:url(#arrow)}.dash{stroke-dasharray:6 4}.halo{paint-order:stroke;stroke:#fafcfd;stroke-width:4px;stroke-linejoin:round}.halo2{paint-order:stroke;stroke:#f3f7fa;stroke-width:4px;stroke-linejoin:round}.code{font-family:Menlo,Consolas,monospace;font-size:12px}</style>
+  </defs>
+  <rect x="1" y="1" width="918" height="680" rx="14" fill="#fafcfd" stroke="#cfdae2"/>
+  <text class="k muted" x="20" y="80">HOST</text>
+  <g transform="translate(20 100)" data-box="Electron">
+    <rect width="164" height="96" rx="9" fill="#ffffff" stroke="#8095a8"/>
+    <text class="k muted" x="12" y="20">DESKTOP</text>
+    <text class="name" x="12" y="41">Electron</text>
+    <text class="detail" x="12" y="60">kubectl port-forward</text>
+    <text class="detail" x="12" y="77">127.0.0.1:8080 → :80</text>
+  </g>
+  <g transform="translate(20 236)" data-box=".env">
+    <rect width="164" height="104" rx="9" fill="#ffffff" stroke="#8095a8"/>
+    <text class="k muted" x="12" y="20">PROJECT FILES</text>
+    <text class="name" x="12" y="41">.env</text>
+    <text class="detail" x="12" y="60">random passwords</text>
+    <text class="detail" x="12" y="77">mode 600 → Secret</text>
+    <text class="detail" x="12" y="94">.kube/config (kind)</text>
+  </g>
+  <g transform="translate(20 420)" data-box="registry:2">
+    <rect width="164" height="102" rx="9" fill="#ffffff" stroke="#8095a8"/>
+    <text class="k muted" x="12" y="20">LOCAL REGISTRY</text>
+    <text class="name" x="12" y="41">registry:2</text>
+    <text class="detail" x="12" y="60">host 127.0.0.1:5002</text>
+    <text class="detail" x="12" y="77">kind network :5000</text>
+    <text class="detail" x="12" y="94">kits + action image</text>
+  </g>
+  <rect x="198" y="20" width="704" height="642" rx="13" fill="#f3f7fa" stroke="#879aaa" stroke-dasharray="6 4"/>
+  <text class="k muted" x="214" y="44">KIND CLUSTER  /  KUBERNETES  /  ONE CONTROL-PLANE NODE</text>
+  <rect x="212" y="56" width="476" height="590" rx="11" fill="#ffffff" stroke="#879aaa"/>
+  <text class="k" x="226" y="82">NAMESPACE ASL</text>
+  <g data-box="secret"><rect x="490" y="66" width="184" height="24" rx="12" fill="#f3f7fa" stroke="#8095a8"/>
+  <text class="small" x="582" y="82" text-anchor="middle">Secret atelier-credentials</text></g>
+  <g transform="translate(226 100)" data-box="asl-orchestrator">
+    <rect width="448" height="96" rx="9" fill="#e1efff" stroke="#6397c1"/>
+    <text class="k" x="12" y="20">CAMEL K INTEGRATION</text>
+    <text class="name" x="12" y="41">asl-orchestrator</text>
+    <text class="detail" x="12" y="60">Deployment (1 pod) · Service :80 → :8080 · Camel Quarkus</text>
+    <text class="detail" x="12" y="77">REST /api · asl.commands · asl.task.results · outbox 250 ms</text>
+  </g>
+  <g transform="translate(226 236)" data-box="rabbitmq">
+    <rect width="214" height="104" rx="9" fill="#fff3dc" stroke="#bb9650"/>
+    <text class="k" x="12" y="20">TRANSPORT</text>
+    <text class="name" x="12" y="41">rabbitmq</text>
+    <text class="detail" x="12" y="60">rabbitmq:4-management</text>
+    <text class="detail" x="12" y="77">exchange asl · 12 queues</text>
+    <text class="detail" x="12" y="94">PVC rabbitmq-data · 2 Gi</text>
+  </g>
+  <g transform="translate(460 236)" data-box="redis">
+    <rect width="214" height="104" rx="9" fill="#e1f3ee" stroke="#5f9a89"/>
+    <text class="k" x="12" y="20">PERSISTENCE</text>
+    <text class="name" x="12" y="41">redis</text>
+    <text class="detail" x="12" y="60">redis:7.4-alpine · :6379</text>
+    <text class="detail" x="12" y="77">append-only file (AOF)</text>
+    <text class="detail" x="12" y="94">PVC redis-data · 2 Gi</text>
+  </g>
+  <rect x="236" y="414" width="448" height="218" rx="11" fill="#f7f4fd" stroke="#b6a9d3"/>
+  <rect x="231" y="409" width="448" height="218" rx="11" fill="#f7f4fd" stroke="#b6a9d3"/>
+  <rect x="226" y="404" width="448" height="218" rx="11" fill="#f7f4fd" stroke="#9584b7"/>
+  <g transform="translate(240 420)" data-box="source adapter">
+    <rect width="170" height="102" rx="9" fill="#fff3dc" stroke="#bb9650"/>
+    <text class="k" x="12" y="20">RABBITMQSOURCE</text>
+    <text class="name" x="12" y="41">source adapter</text>
+    <text class="detail" x="12" y="60">asl.fn.orders.&lt;action&gt;</text>
+    <text class="detail" x="12" y="77">parallelism 4</text>
+    <text class="detail" x="12" y="94">retry 3 · linear 1 s</text>
+  </g>
+  <g transform="translate(484 420)" data-box="orders-&lt;action&gt;">
+    <rect width="176" height="102" rx="9" fill="#eee9fa" stroke="#9584b7"/>
+    <text class="k" x="12" y="20">KNATIVE SERVICE</text>
+    <text class="name" x="12" y="41">orders-&lt;action&gt;</text>
+    <text class="detail" x="12" y="60">Node.js 22 worker</text>
+    <text class="detail" x="12" y="77">scale 0 → 2 replicas</text>
+    <text class="detail" x="12" y="94">image pinned by digest</text>
+  </g>
+  <text class="k" x="240" y="550">ACTION SERVICES ×10  ·  ONE PER ASL RESOURCE</text>
+  <text class="small muted" x="240" y="572">register · assess-risk · manual-review · reserve-stock</text>
+  <text class="small muted" x="240" y="590">authorize-payment · release-stock · create-shipment</text>
+  <text class="small muted" x="240" y="608">void-payment · notify-customer · publish-confirmation</text>
+  <path class="edge" d="M184 148 L226 148"/>
+  <path class="edge both" d="M380 196 L380 236"/>
+  <text class="small halo" x="370" y="221" text-anchor="end">publish + consume</text>
+  <path class="edge both" d="M590 196 L590 236"/>
+  <text class="small halo" x="580" y="221" text-anchor="end">state + outbox</text>
+  <path class="edge" d="M380 340 L380 420"/>
+  <text class="small halo" x="370" y="382" text-anchor="end">asl.fn.orders.&lt;action&gt;</text>
+  <path class="edge" d="M504 420 L504 362 L420 362 L420 340"/>
+  <text class="small halo" x="494" y="382" text-anchor="end">asl.task.results</text>
+  <path class="edge" d="M590 420 L590 340"/>
+  <text class="small halo" x="600" y="382">idempotency</text>
+  <path class="edge" d="M410 462 L484 462"/>
+  <text class="small halo" x="447" y="454" text-anchor="middle">CloudEvent</text>
+  <text class="small halo" x="447" y="478" text-anchor="middle">HTTP POST</text>
+  <text class="small halo" x="447" y="494" text-anchor="middle">via Kourier</text>
+  <text class="small muted" x="20" y="546">Images pulled by node;</text>
+  <text class="small muted" x="20" y="563">build path not drawn.</text>
+  <text class="k muted" x="700" y="82">SYSTEM NAMESPACES</text>
+  <g transform="translate(700 96)" data-box="CAMEL-K">
+    <rect width="190" height="82" rx="9" fill="#e1efff" stroke="#6397c1"/>
+    <text class="k" x="12" y="20">CAMEL-K</text>
+    <text class="small" x="12" y="41">camel-k-operator</text>
+    <text class="small" x="12" y="58">builds Integration kits</text>
+    <text class="small" x="12" y="75">pushes them to the registry</text>
+  </g>
+  <g transform="translate(700 188)" data-box="KNATIVE-SERVING">
+    <rect width="190" height="82" rx="9" fill="#eee9fa" stroke="#9584b7"/>
+    <text class="k" x="12" y="20">KNATIVE-SERVING</text>
+    <text class="small" x="12" y="41">activator · autoscaler</text>
+    <text class="small" x="12" y="58">controller · webhook</text>
+    <text class="small" x="12" y="75">net-kourier-controller</text>
+  </g>
+  <g transform="translate(700 280)" data-box="KOURIER-SYSTEM">
+    <rect width="190" height="82" rx="9" fill="#eee9fa" stroke="#9584b7"/>
+    <text class="k" x="12" y="20">KOURIER-SYSTEM</text>
+    <text class="small" x="12" y="41">3scale-kourier-gateway</text>
+    <text class="small" x="12" y="58">kourier · kourier-internal</text>
+    <text class="small" x="12" y="75">routes HTTP to revisions</text>
+  </g>
+  <g transform="translate(700 372)" data-box="KNATIVE-EVENTING">
+    <rect width="190" height="82" rx="9" fill="#eee9fa" stroke="#9584b7"/>
+    <text class="k" x="12" y="20">KNATIVE-EVENTING</text>
+    <text class="small" x="12" y="41">eventing-controller</text>
+    <text class="small" x="12" y="58">eventing-webhook · job-sink</text>
+    <text class="small" x="12" y="75">request-reply</text>
+  </g>
+  <g transform="translate(700 464)" data-box="KNATIVE-SOURCES">
+    <rect width="190" height="82" rx="9" fill="#eee9fa" stroke="#9584b7"/>
+    <text class="k" x="12" y="20">KNATIVE-SOURCES</text>
+    <text class="small" x="12" y="41">rabbitmq-controller-manager</text>
+    <text class="small" x="12" y="58">rabbitmq-webhook</text>
+    <text class="small" x="12" y="75">one adapter per source</text>
+  </g>
+  <g transform="translate(700 556)" data-box="KUBE-SYSTEM">
+    <rect width="190" height="82" rx="9" fill="#ffffff" stroke="#8095a8"/>
+    <text class="k muted" x="12" y="20">KUBERNETES</text>
+    <text class="small" x="12" y="41">kube-system: control, DNS</text>
+    <text class="small" x="12" y="58">and pod networking</text>
+    <text class="small" x="12" y="75">local-path-storage: volumes</text>
+  </g>
+
+</svg>

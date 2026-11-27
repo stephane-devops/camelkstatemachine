@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="618" viewBox="0 0 920 618" role="img" aria-labelledby="title desc">
+  <title id="title">Stack layers</title>
+  <desc id="desc">Five layers from top to bottom. The Electron desktop app talks to the cluster through a kubectl port-forward. Inside the kind cluster, namespace asl holds the Camel K router, ten Knative action services, RabbitMQ and Redis. The platform layer holds the Camel K operator, Knative Serving with Kourier, Knative Eventing with the RabbitMQ Source and the RabbitMQ topology CRDs. Kubernetes runs on a single kind node; its version is not pinned by this project. The host runs Docker, a local image registry, the kamel CLI and the project credential files.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9Z" fill="#334d68"/></marker>
+    <style>text{font-family:Arial,Helvetica,sans-serif;fill:#142d46}.k{font-size:12px;font-weight:bold;letter-spacing:1.6px}.name{font-size:16px;font-weight:bold}.name15{font-size:15px;font-weight:bold}.name14{font-size:14px;font-weight:bold}.detail{font-size:13px}.small{font-size:12px}.muted{fill:#4a6276}.edge{fill:none;stroke:#334d68;stroke-width:2;marker-end:url(#arrow)}.both{marker-start:url(#arrow)}.dash{stroke-dasharray:6 4}.halo{paint-order:stroke;stroke:#fafcfd;stroke-width:4px;stroke-linejoin:round}.halo2{paint-order:stroke;stroke:#f3f7fa;stroke-width:4px;stroke-linejoin:round}.code{font-family:Menlo,Consolas,monospace;font-size:12px}</style>
+  </defs>
+  <rect x="1" y="1" width="918" height="616" rx="14" fill="#fafcfd" stroke="#cfdae2"/>
+  <text class="k muted" x="24" y="32">FIVE LAYERS, FROM THE DESKTOP DOWN TO THE HOST</text>
+  <rect x="22" y="48" width="876" height="84" rx="10" fill="#ffffff" stroke="#dbe4ea"/>
+  <text class="k muted" x="38" y="78">DESKTOP</text>
+  <text class="small muted" x="38" y="98">npm start</text>
+  <text class="small muted" x="38" y="114">on the host</text>
+  <g transform="translate(176 56)" data-box="Electron 45">
+    <rect width="168" height="68" rx="9" fill="#ffffff" stroke="#8095a8"/>
+    <text class="name15" x="12" y="23">Electron 45</text>
+    <text class="small" x="12" y="42">Main process + preload</text>
+    <text class="small" x="12" y="58">IPC allowlist to the API</text>
+  </g>
+  <g transform="translate(354 56)" data-box="React 19 UI">
+    <rect width="168" height="68" rx="9" fill="#ffffff" stroke="#8095a8"/>
+    <text class="name15" x="12" y="23">React 19 UI</text>
+    <text class="small" x="12" y="42">Graph, event log, step</text>
+    <text class="small" x="12" y="58">history, execution list</text>
+  </g>
+  <g transform="translate(532 56)" data-box="Vite 8">
+    <rect width="168" height="68" rx="9" fill="#ffffff" stroke="#8095a8"/>
+    <text class="name15" x="12" y="23">Vite 8</text>
+    <text class="small" x="12" y="42">Builds app/ui into</text>
+    <text class="small" x="12" y="58">app/ui/dist</text>
+  </g>
+  <g transform="translate(710 56)" data-box="Port-forward">
+    <rect width="168" height="68" rx="9" fill="#ffffff" stroke="#8095a8"/>
+    <text class="name15" x="12" y="23">Port-forward</text>
+    <text class="small" x="12" y="42">kubectl, started by Electron</text>
+    <text class="small" x="12" y="58">127.0.0.1:8080 → svc :80</text>
+  </g>
+  <rect x="12" y="146" width="896" height="318" rx="13" fill="#f3f7fa" stroke="#879aaa" stroke-dasharray="6 4"/>
+  <text class="k muted" x="28" y="170">KIND CLUSTER  /  CONTEXT KIND-CAMELKSTATEMACHINE</text>
+  <rect x="22" y="180" width="876" height="84" rx="10" fill="#ffffff" stroke="#dbe4ea"/>
+  <text class="k muted" x="38" y="210">WORKLOADS</text>
+  <text class="small muted" x="38" y="230">namespace asl</text>
+  <text class="small muted" x="38" y="246">the application</text>
+  <g transform="translate(176 188)" data-box="asl-orchestrator">
+    <rect width="168" height="68" rx="9" fill="#e1efff" stroke="#6397c1"/>
+    <text class="name15" x="12" y="23">asl-orchestrator</text>
+    <text class="small" x="12" y="42">Camel K Integration</text>
+    <text class="small" x="12" y="58">Camel Quarkus runtime</text>
+  </g>
+  <g transform="translate(354 188)" data-box="orders-* ×10">
+    <rect width="168" height="68" rx="9" fill="#eee9fa" stroke="#9584b7"/>
+    <text class="name15" x="12" y="23">orders-* ×10</text>
+    <text class="small" x="12" y="42">Knative Services</text>
+    <text class="small" x="12" y="58">Node.js 22, scale 0 → 2</text>
+  </g>
+  <g transform="translate(532 188)" data-box="RabbitMQ 4">
+    <rect width="168" height="68" rx="9" fill="#fff3dc" stroke="#bb9650"/>
+    <text class="name15" x="12" y="23">RabbitMQ 4</text>
+    <text class="small" x="12" y="42">exchange asl, 12 queues</text>
+    <text class="small" x="12" y="58">PVC rabbitmq-data 2 Gi</text>
+  </g>
+  <g transform="translate(710 188)" data-box="Redis 7.4">
+    <rect width="168" height="68" rx="9" fill="#e1f3ee" stroke="#5f9a89"/>
+    <text class="name15" x="12" y="23">Redis 7.4</text>
+    <text class="small" x="12" y="42">append-only file (AOF)</text>
+    <text class="small" x="12" y="58">PVC redis-data 2 Gi</text>
+  </g>
+  <rect x="22" y="274" width="876" height="84" rx="10" fill="#ffffff" stroke="#dbe4ea"/>
+  <text class="k muted" x="38" y="304">PLATFORM</text>
+  <text class="small muted" x="38" y="324">operators and</text>
+  <text class="small muted" x="38" y="340">controllers</text>
+  <g transform="translate(176 282)" data-box="Camel K 2.11">
+    <rect width="168" height="68" rx="9" fill="#e1efff" stroke="#6397c1"/>
+    <text class="name15" x="12" y="23">Camel K 2.11</text>
+    <text class="small" x="12" y="42">operator in camel-k</text>
+    <text class="small" x="12" y="58">builds integration kits</text>
+  </g>
+  <g transform="translate(354 282)" data-box="Knative Serving">
+    <rect width="168" height="68" rx="9" fill="#eee9fa" stroke="#9584b7"/>
+    <text class="name15" x="12" y="23">Knative Serving</text>
+    <text class="small" x="12" y="42">v1.24 + Kourier ingress</text>
+    <text class="small" x="12" y="58">activator, scale to zero</text>
+  </g>
+  <g transform="translate(532 282)" data-box="Knative Eventing">
+    <rect width="168" height="68" rx="9" fill="#eee9fa" stroke="#9584b7"/>
+    <text class="name15" x="12" y="23">Knative Eventing</text>
+    <text class="small" x="12" y="42">v1.24 + RabbitMQ Source</text>
+    <text class="small" x="12" y="58">queue → CloudEvent</text>
+  </g>
+  <g transform="translate(710 282)" data-box="Topology CRDs">
+    <rect width="168" height="68" rx="9" fill="#fff3dc" stroke="#bb9650"/>
+    <text class="name15" x="12" y="23">Topology CRDs</text>
+    <text class="small" x="12" y="42">messaging-topology 1.20.6</text>
+    <text class="small" x="12" y="58">Queue, Exchange, Binding</text>
+  </g>
+  <rect x="22" y="368" width="876" height="84" rx="10" fill="#ffffff" stroke="#dbe4ea"/>
+  <text class="k muted" x="38" y="398">KUBERNETES</text>
+  <text class="small muted" x="38" y="418">kind default image</text>
+  <text class="small muted" x="38" y="434">one kind node</text>
+  <g transform="translate(176 376)" data-box="kind node">
+    <rect width="168" height="68" rx="9" fill="#ffffff" stroke="#8095a8"/>
+    <text class="name15" x="12" y="23">kind node</text>
+    <text class="small" x="12" y="42">single control plane</text>
+    <text class="small" x="12" y="58">runs as a Docker container</text>
+  </g>
+  <g transform="translate(354 376)" data-box="Control plane">
+    <rect width="168" height="68" rx="9" fill="#ffffff" stroke="#8095a8"/>
+    <text class="name15" x="12" y="23">Control plane</text>
+    <text class="small" x="12" y="42">API server, etcd,</text>
+    <text class="small" x="12" y="58">scheduler, controllers</text>
+  </g>
+  <g transform="translate(532 376)" data-box="Networking">
+    <rect width="168" height="68" rx="9" fill="#ffffff" stroke="#8095a8"/>
+    <text class="name15" x="12" y="23">Networking</text>
+    <text class="small" x="12" y="42">CoreDNS, kindnet,</text>
+    <text class="small" x="12" y="58">kube-proxy</text>
+  </g>
+  <g transform="translate(710 376)" data-box="Storage">
+    <rect width="168" height="68" rx="9" fill="#ffffff" stroke="#8095a8"/>
+    <text class="name15" x="12" y="23">Storage</text>
+    <text class="small" x="12" y="42">local-path provisioner</text>
+    <text class="small" x="12" y="58">class standard, RWO</text>
+  </g>
+  <rect x="22" y="478" width="876" height="84" rx="10" fill="#ffffff" stroke="#dbe4ea"/>
+  <text class="k muted" x="38" y="508">HOST</text>
+  <text class="small muted" x="38" y="528">macOS + Docker</text>
+  <text class="small muted" x="38" y="544">npm run k8s:up</text>
+  <g transform="translate(176 486)" data-box="Docker">
+    <rect width="168" height="68" rx="9" fill="#ffffff" stroke="#8095a8"/>
+    <text class="name15" x="12" y="23">Docker</text>
+    <text class="small" x="12" y="42">runs the kind node</text>
+    <text class="small" x="12" y="58">and the registry</text>
+  </g>
+  <g transform="translate(354 486)" data-box="Local registry">
+    <rect width="168" height="68" rx="9" fill="#ffffff" stroke="#8095a8"/>
+    <text class="name15" x="12" y="23">Local registry</text>
+    <text class="small" x="12" y="42">registry:2 on :5002</text>
+    <text class="small" x="12" y="58">kits + action image</text>
+  </g>
+  <g transform="translate(532 486)" data-box="kamel CLI 2.11">
+    <rect width="168" height="68" rx="9" fill="#ffffff" stroke="#8095a8"/>
+    <text class="name15" x="12" y="23">kamel CLI 2.11</text>
+    <text class="small" x="12" y="42">.tools/bin/kamel</text>
+    <text class="small" x="12" y="58">SHA-512 verified</text>
+  </g>
+  <g transform="translate(710 486)" data-box="Project files">
+    <rect width="168" height="68" rx="9" fill="#ffffff" stroke="#8095a8"/>
+    <text class="name15" x="12" y="23">Project files</text>
+    <text class="small" x="12" y="42">.env → Secret</text>
+    <text class="small" x="12" y="58">.kube/config</text>
+  </g>
+  <rect x="38" y="584" width="16" height="16" rx="4" fill="#e1efff" stroke="#6397c1"/>
+  <text class="small muted" x="62" y="597">Camel K</text>
+  <rect x="145" y="584" width="16" height="16" rx="4" fill="#eee9fa" stroke="#9584b7"/>
+  <text class="small muted" x="169" y="597">Knative</text>
+  <rect x="252" y="584" width="16" height="16" rx="4" fill="#fff3dc" stroke="#bb9650"/>
+  <text class="small muted" x="276" y="597">RabbitMQ</text>
+  <rect x="366" y="584" width="16" height="16" rx="4" fill="#e1f3ee" stroke="#5f9a89"/>
+  <text class="small muted" x="390" y="597">Redis</text>
+  <rect x="459" y="584" width="16" height="16" rx="4" fill="#ffffff" stroke="#8095a8"/>
+  <text class="small muted" x="483" y="597">Kubernetes, Docker, desktop</text>
+
+</svg>

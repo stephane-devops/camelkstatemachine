@@ -1,0 +1,50 @@
+.machine { min-width: 0; align-self: start; padding: 20px; border: 1px solid #393063; border-radius: 14px; background: #17123a; }
+.graph-switch, .graph-tools, .graph-tools div { display: flex; align-items: center; gap: 6px; }
+.graph-switch button, .graph-tools button { padding: 6px 10px; }
+.graph-switch button[aria-pressed=true] { border-color: #b3a6ff; color: white; }
+.graph-tools { justify-content: space-between; flex-wrap: wrap; margin: 8px 0; color: #bfb6d9; font-size: 12px; }
+.graph-tools div span { min-width: 36px; text-align: center; }
+.graph-tools .graph-zoom { min-width: 42px; font-variant-numeric: tabular-nums; }
+.graph-tools .graph-follow { display: inline-flex; align-items: center; gap: 5px; margin: 0 4px 0 0; color: #bfb6d9; font-size: 12px; font-weight: 400; letter-spacing: 0; cursor: pointer; }
+.graph-follow input { margin: 0; accent-color: #b3a6ff; }
+.graph-window { white-space: nowrap; }
+.graph-canvas { position: relative; height: clamp(360px, 60vh, 640px); overflow: hidden; border: 1px solid #393063; border-radius: 10px; background: radial-gradient(circle, #2e284e 1px, transparent 1px) 0 0 / 16px 16px, #100c24; }
+.graph-canvas:focus-visible { outline: none; border-color: #b3a6ff; box-shadow: 0 0 0 2px #b3a6ff55; }
+.graph-canvas svg { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none; }
+.graph-canvas svg.dragging, .graph-canvas svg.dragging .state-node { cursor: grabbing; }
+.graph-canvas text { text-anchor: middle; fill: #f0ecff; }
+.edge-label { font: 11px system-ui; stroke: #100c24; stroke-width: 6px; paint-order: stroke; }
+.state-node { cursor: pointer; font: 12px ui-monospace, monospace; }
+.state-node rect { fill: #241e48; stroke: #8679bc; stroke-width: 1.5px; }
+.state-node .state-meta { font: 10px system-ui; fill: #c6bde4; }
+.state-node[data-status=SUCCEEDED] rect { stroke: #8ad6b0; }
+.state-node[data-status=FAILED] rect { stroke: #ff886c; fill: #44242e; }
+.state-node[data-status=RUNNING] rect, .state-node[data-status=WAITING_TASK] rect { stroke: #f6b46a; fill: #453033; }
+.state-node[aria-pressed=true] rect, .state-node:focus-visible rect { stroke-width: 3px; stroke-dasharray: 6 2; }
+.graph-hint, .state-inspector, .graph-error { font-size: 13px; overflow-wrap: anywhere; }
+.graph-hint { color: #bbb2d5; margin: 12px 0 0; }
+.state-inspector { margin-top: 12px; }
+.state-inspector pre { max-height: 150px; overflow: auto; color: #c9c1df; }
+.graph-error { color: #ffb79b; }
+
+/* Diagram opened in its own window: the canvas takes all the remaining height. */
+body:has(.detached-shell) { min-width: 0; overflow: hidden; }
+.shell.detached-shell { box-sizing: border-box; max-width: none; height: 100vh; margin: 0; padding: 14px; display: flex; }
+.machine.detached-window { flex: 1; align-self: stretch; min-height: 0; display: flex; flex-direction: column; }
+.detached-window .graph-canvas { flex: 1; height: auto; min-height: 240px; }
+.detached-window .state-inspector pre { max-height: 22vh; }
+.graph-detached { display: grid; place-content: center; gap: 10px; min-height: 220px; text-align: center; }
+.graph-detached p { margin: 0; color: #bbb2d5; font-size: 13px; max-width: 42ch; }
+.graph-detached div { display: flex; gap: 8px; justify-content: center; }
+.machine .section-title { flex-wrap: wrap; gap: 8px; }
+
+/* Parallel and Map states: a container around their branches (or item processor) and a join node. */
+.state-cluster rect { fill: #1c1640; stroke: #5d4f99; stroke-width: 1.2px; }
+.state-cluster[data-kind=Map] rect, .state-cluster[data-kind=Parallel] rect { fill: #19143a; stroke-dasharray: 5 3; }
+.state-cluster[data-kind=Branch] rect { fill: #211a4a; stroke: #4a3f80; }
+.graph-canvas .cluster-label { text-anchor: start; font: 600 10px system-ui; letter-spacing: .06em; text-transform: uppercase; fill: #b3a6ff; stroke: #211a4a; stroke-width: 6px; paint-order: stroke; }
+.join-node { cursor: pointer; font: 10px system-ui; }
+.join-node rect { fill: #2b2356; stroke: #8679bc; stroke-width: 1.2px; }
+.join-node[data-status=SUCCEEDED] rect { stroke: #8ad6b0; }
+.join-node[data-status=FAILED] rect { stroke: #ff886c; }
+.state-node[data-status=WAITING_CHILDREN] rect { stroke: #f6b46a; stroke-dasharray: 4 3; fill: #3a2c3c; }

@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="652" viewBox="0 0 920 652" role="img" aria-labelledby="title desc">
+  <title id="title">What npm run k8s:up builds</title>
+  <desc id="desc">Nine bootstrap steps in order: create credentials, start the local registry, create the kind cluster, apply namespace asl with the Secret, RabbitMQ and Redis, install Knative 1.24 with checksum checks, install the Camel K 2.11 operator and kamel CLI, run the asl-orchestrator Integration, build and push the action image, then declare the RabbitMQ exchange and queues and deploy ten Knative Services with their RabbitMQ sources. npm start then builds the UI, starts Electron and opens the port-forward to the router.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9Z" fill="#334d68"/></marker>
+    <style>text{font-family:Arial,Helvetica,sans-serif;fill:#142d46}.k{font-size:12px;font-weight:bold;letter-spacing:1.6px}.name{font-size:16px;font-weight:bold}.name15{font-size:15px;font-weight:bold}.name14{font-size:14px;font-weight:bold}.detail{font-size:13px}.small{font-size:12px}.muted{fill:#4a6276}.edge{fill:none;stroke:#334d68;stroke-width:2;marker-end:url(#arrow)}.both{marker-start:url(#arrow)}.dash{stroke-dasharray:6 4}.halo{paint-order:stroke;stroke:#fafcfd;stroke-width:4px;stroke-linejoin:round}.halo2{paint-order:stroke;stroke:#f3f7fa;stroke-width:4px;stroke-linejoin:round}.code{font-family:Menlo,Consolas,monospace;font-size:12px}</style>
+  </defs>
+  <rect x="1" y="1" width="918" height="650" rx="14" fill="#fafcfd" stroke="#cfdae2"/>
+  <text class="k muted" x="22" y="36">NPM RUN K8S:UP  ·  NINE STAGES, REUSING THE LOCAL CLUSTER</text>
+  <g transform="translate(22 56)" data-box=".env credentials">
+    <rect width="270" height="124" rx="10" fill="#ffffff" stroke="#8095a8"/>
+    <circle cx="26" cy="26" r="13" fill="#142d46"/><text x="26" y="31" text-anchor="middle" style="font-size:13px;font-weight:bold;fill:#ffffff">1</text>
+    <text class="k muted" x="48" y="31">CREDENTIALS</text>
+    <text class="name15" x="16" y="62">.env credentials</text>
+    <text class="small" x="16" y="82">random RabbitMQ and Redis passwords</text>
+    <text class="small" x="16" y="98">created once, file mode 600</text>
+    <text class="small" x="16" y="114">reused on every rerun</text>
+  </g>
+  <g transform="translate(325 56)" data-box="registry:2 container">
+    <rect width="270" height="124" rx="10" fill="#ffffff" stroke="#8095a8"/>
+    <circle cx="26" cy="26" r="13" fill="#142d46"/><text x="26" y="31" text-anchor="middle" style="font-size:13px;font-weight:bold;fill:#ffffff">2</text>
+    <text class="k muted" x="48" y="31">LOCAL REGISTRY</text>
+    <text class="name15" x="16" y="62">registry:2 container</text>
+    <text class="small" x="16" y="82">camelkstatemachine-registry</text>
+    <text class="small" x="16" y="98">published on 127.0.0.1:5002</text>
+    <text class="small" x="16" y="114">restarted if it was stopped</text>
+  </g>
+  <g transform="translate(628 56)" data-box="camelkstatemachine">
+    <rect width="270" height="124" rx="10" fill="#ffffff" stroke="#8095a8"/>
+    <circle cx="26" cy="26" r="13" fill="#142d46"/><text x="26" y="31" text-anchor="middle" style="font-size:13px;font-weight:bold;fill:#ffffff">3</text>
+    <text class="k muted" x="48" y="31">KIND CLUSTER</text>
+    <text class="name15" x="16" y="62">camelkstatemachine</text>
+    <text class="small" x="16" y="82">single control-plane node</text>
+    <text class="small" x="16" y="98">registry joined to the kind network</text>
+    <text class="small" x="16" y="114">mirror config + registry ConfigMap</text>
+  </g>
+  <g transform="translate(628 214)" data-box="Secret, RabbitMQ, Redis">
+    <rect width="270" height="124" rx="10" fill="#e1f3ee" stroke="#5f9a89"/>
+    <circle cx="26" cy="26" r="13" fill="#142d46"/><text x="26" y="31" text-anchor="middle" style="font-size:13px;font-weight:bold;fill:#ffffff">4</text>
+    <text class="k" x="48" y="31">NAMESPACE ASL</text>
+    <text class="name15" x="16" y="62">Secret, RabbitMQ, Redis</text>
+    <text class="small" x="16" y="82">Secret atelier-credentials from .env</text>
+    <text class="small" x="16" y="98">k8s/services.yaml: 2 Deployments</text>
+    <text class="small" x="16" y="114">and 2 PVCs, waits for both rollouts</text>
+  </g>
+  <g transform="translate(325 214)" data-box="Serving, Kourier, Eventing">
+    <rect width="270" height="124" rx="10" fill="#eee9fa" stroke="#9584b7"/>
+    <circle cx="26" cy="26" r="13" fill="#142d46"/><text x="26" y="31" text-anchor="middle" style="font-size:13px;font-weight:bold;fill:#ffffff">5</text>
+    <text class="k" x="48" y="31">KNATIVE 1.24</text>
+    <text class="name15" x="16" y="62">Serving, Kourier, Eventing</text>
+    <text class="small" x="16" y="82">RabbitMQ Source + topology CRDs</text>
+    <text class="small" x="16" y="98">every manifest SHA-256 checked</text>
+    <text class="small" x="16" y="114">Kourier set as the ingress class</text>
+  </g>
+  <g transform="translate(22 214)" data-box="Operator + kamel CLI">
+    <rect width="270" height="124" rx="10" fill="#e1efff" stroke="#6397c1"/>
+    <circle cx="26" cy="26" r="13" fill="#142d46"/><text x="26" y="31" text-anchor="middle" style="font-size:13px;font-weight:bold;fill:#ffffff">6</text>
+    <text class="k" x="48" y="31">CAMEL K 2.11</text>
+    <text class="name15" x="16" y="62">Operator + kamel CLI</text>
+    <text class="small" x="16" y="82">kustomize overlay all-namespaces</text>
+    <text class="small" x="16" y="98">operator pushes kits to the registry</text>
+    <text class="small" x="16" y="114">kamel archive SHA-512 checked</text>
+  </g>
+  <g transform="translate(22 372)" data-box="kamel run asl-orchestrator">
+    <rect width="270" height="124" rx="10" fill="#e1efff" stroke="#6397c1"/>
+    <circle cx="26" cy="26" r="13" fill="#142d46"/><text x="26" y="31" text-anchor="middle" style="font-size:13px;font-weight:bold;fill:#ffffff">7</text>
+    <text class="k" x="48" y="31">INTEGRATION</text>
+    <text class="name15" x="16" y="62">kamel run asl-orchestrator</text>
+    <text class="small" x="16" y="82">AslRouter, ExecutionStore and</text>
+    <text class="small" x="16" y="98">OrchestratorRoute (.java)</text>
+    <text class="small" x="16" y="114">kit build → Integration Ready</text>
+  </g>
+  <g transform="translate(325 372)" data-box="docker build + push">
+    <rect width="270" height="124" rx="10" fill="#eee9fa" stroke="#9584b7"/>
+    <circle cx="26" cy="26" r="13" fill="#142d46"/><text x="26" y="31" text-anchor="middle" style="font-size:13px;font-weight:bold;fill:#ffffff">8</text>
+    <text class="k" x="48" y="31">ACTION IMAGE</text>
+    <text class="name15" x="16" y="62">docker build + push</text>
+    <text class="small" x="16" y="82">functions/commandes (Node.js 22)</text>
+    <text class="small" x="16" y="98">pushed to localhost:5002</text>
+    <text class="small" x="16" y="114">deployed by immutable digest</text>
+  </g>
+  <g transform="translate(628 372)" data-box="Declare, then deploy">
+    <rect width="270" height="124" rx="10" fill="#fff3dc" stroke="#bb9650"/>
+    <circle cx="26" cy="26" r="13" fill="#142d46"/><text x="26" y="31" text-anchor="middle" style="font-size:13px;font-weight:bold;fill:#ffffff">9</text>
+    <text class="k" x="48" y="31">QUEUES + SERVICES</text>
+    <text class="name15" x="16" y="62">Declare, then deploy</text>
+    <text class="small" x="16" y="82">exchange asl + 12 durable queues</text>
+    <text class="small" x="16" y="98">10 Knative Services, 10 sources</text>
+    <text class="small" x="16" y="114">waits until every source is Ready</text>
+  </g>
+  <path class="edge" d="M292 118 L325 118"/>
+  <path class="edge" d="M595 118 L628 118"/>
+  <path class="edge" d="M763 180 L763 214"/>
+  <path class="edge" d="M628 276 L595 276"/>
+  <path class="edge" d="M325 276 L292 276"/>
+  <path class="edge" d="M157 338 L157 372"/>
+  <path class="edge" d="M292 434 L325 434"/>
+  <path class="edge" d="M595 434 L628 434"/>
+  <path class="edge dash" d="M763 496 L763 530"/>
+  <rect x="22" y="530" width="876" height="78" rx="10" fill="#ffffff" stroke="#8095a8"/>
+  <text class="k muted" x="40" y="554">THEN, ON THE DESKTOP</text>
+  <g data-box="npm start"><rect x="40" y="568" width="98" height="28" rx="14" fill="#f3f7fa" stroke="#8095a8"/>
+  <text class="code" x="89" y="586" text-anchor="middle">npm start</text></g>
+  <path class="edge" d="M142 582 L168 582"/>
+  <g data-box="vite build"><rect x="172" y="568" width="98" height="28" rx="14" fill="#f3f7fa" stroke="#8095a8"/>
+  <text class="code" x="221" y="586" text-anchor="middle">vite build</text></g>
+  <path class="edge" d="M274 582 L300 582"/>
+  <g data-box="electron ."><rect x="304" y="568" width="98" height="28" rx="14" fill="#f3f7fa" stroke="#8095a8"/>
+  <text class="code" x="353" y="586" text-anchor="middle">electron .</text></g>
+  <path class="edge" d="M406 582 L432 582"/>
+  <g data-box="kubectl port-forward 127.0.0.1:8080 → svc/asl-orchestrator:80"><rect x="436" y="568" width="452" height="28" rx="14" fill="#f3f7fa" stroke="#8095a8"/>
+  <text class="code" x="662" y="586" text-anchor="middle">kubectl port-forward 127.0.0.1:8080 → svc/asl-orchestrator:80</text></g>
+  <text class="small muted" x="22" y="634">npm run k8s:status lists pods, Knative Services and the Integration.  npm run k8s:down stops the node and the registry; PVC data is kept.</text>
+
+</svg>
